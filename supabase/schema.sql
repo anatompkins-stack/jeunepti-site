@@ -203,4 +203,7 @@ where not exists (select 1 from products);
 grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on public.profiles, public.discount_codes, public.products to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
-grant execute on function public.is_admin(), public.is_approved() to anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.is_admin() from public, anon;
+revoke execute on function public.is_approved() from public, anon;
+grant execute on function public.is_admin(), public.is_approved() to authenticated;
