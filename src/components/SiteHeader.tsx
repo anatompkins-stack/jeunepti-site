@@ -21,6 +21,7 @@ export default async function SiteHeader() {
         </Link>
         <nav className="flex flex-wrap items-center gap-4 text-sm font-medium">
           <Link href="/library" className="hover:text-violet">Peptide Library</Link>
+          <Link href="/calculator" className="hover:text-violet">Calculator</Link>
           <Link href="/about" className="hover:text-violet">About</Link>
           <Link href="/faq" className="hover:text-violet">FAQ</Link>
           {approved && <Link href="/catalog" className="hover:text-violet">Catalog</Link>}

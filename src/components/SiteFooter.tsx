@@ -8,6 +8,8 @@ export default function SiteFooter() {
         <p className="caps mb-3 text-violet">A healthier, brighter tomorrow</p>
         <p className="mb-4 max-w-3xl text-ink">{DISCLAIMER}</p>
         <div className="flex flex-wrap gap-4">
+          <Link href="/library">Peptide Library</Link>
+          <Link href="/calculator">Calculator</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/contact">Contact</Link>
