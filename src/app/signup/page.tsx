@@ -42,7 +42,7 @@ export default function Signup() {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
         <h1 className="font-serif text-4xl font-bold">Thank you!</h1>
-        <p className="mt-4 text-muted">Check your email to confirm your address. Your request is then reviewed, and you&apos;ll get an email once you&apos;re approved.</p>
+        <p className="mt-4 text-muted">Your request has been sent. You&apos;ll be able to log in as soon as it&apos;s approved. We also sent a confirmation email (check junk or spam); clicking it is optional.</p>
       </div>
     );
 

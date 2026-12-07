@@ -19,7 +19,11 @@ export default function Login() {
       password: String(f.get("password")),
     });
     setBusy(false);
-    if (error) return setError(error.message);
+    if (error) {
+      if (/not confirmed/i.test(error.message)) return setError("Your account is waiting for approval. You can log in as soon as Ana approves it, or by clicking the link in your confirmation email (check junk/spam).");
+      if (/invalid login/i.test(error.message)) return setError("Email or password is incorrect. Use \"Forgot password?\" to reset it.");
+      return setError(error.message);
+    }
     window.location.href = "/catalog";
   }
 
