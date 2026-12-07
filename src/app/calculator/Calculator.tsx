@@ -130,8 +130,8 @@ export default function Calculator() {
           <div>
             <label htmlFor="amt" className="font-medium">Amount per draw</label>
             <div className="mt-1 flex gap-2">
-              <input id="amt" type="number" inputMode="decimal" min="0" step="any" className="input" value={amount} onChange={(e) => setAmount(e.target.value)} />
-              <div className="flex overflow-hidden rounded-[10px] border border-line" role="group" aria-label="Unit">
+              <input id="amt" type="number" inputMode="decimal" min="0" step="any" className="input min-w-0 flex-1" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <div className="flex shrink-0 overflow-hidden rounded-[10px] border border-line" role="group" aria-label="Unit">
                 {(["mcg", "mg"] as const).map((u) => (
                   <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)}
                     className={`px-4 font-semibold ${unit === u ? "bg-violet text-white" : "bg-white text-violet"}`}>{u}</button>
