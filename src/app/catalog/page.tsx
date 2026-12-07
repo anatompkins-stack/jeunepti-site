@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentMember } from "@/lib/supabase/server";
 import { money } from "@/lib/brand";
+import AddToCart from "@/components/AddToCart";
+import Link from "next/link";
 
 type Product = { id: number; name: string; size: string; category: string; price: number; is_supply: boolean; stock: number };
 
@@ -34,9 +36,12 @@ export default async function Catalog() {
               return (
                 <li key={p.id} className="flex items-baseline justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3">
                   <span><span className="font-medium">{p.name}</span> <span className="text-sm text-muted">{p.size}</span></span>
-                  <span className="whitespace-nowrap font-semibold text-violet">
-                    {family && !p.is_supply && <s className="mr-2 text-sm font-normal text-muted">{money(p.price)}</s>}
-                    {money(price)}
+                  <span className="flex items-center gap-3">
+                    <span className="whitespace-nowrap font-semibold text-violet">
+                      {family && !p.is_supply && <s className="mr-2 text-sm font-normal text-muted">{money(p.price)}</s>}
+                      {money(price)}
+                    </span>
+                    <AddToCart stock={p.stock} item={{ product_id: p.id, name: p.name, size: p.size, price: Number(p.price), is_supply: p.is_supply }} />
                   </span>
                 </li>
               );
@@ -44,7 +49,7 @@ export default async function Catalog() {
           </ul>
         </section>
       ))}
-      <p className="mt-8 text-sm text-muted">Ordering opens in the next update.</p>
+      <div className="mt-8"><Link href="/cart" className="btn">Go to cart</Link></div>
     </div>
   );
 }

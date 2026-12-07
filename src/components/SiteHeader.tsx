@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getCurrentMember } from "@/lib/supabase/server";
+import CartLink from "./CartLink";
 
 export default async function SiteHeader() {
   let profile: { status: string; role: string } | null = null;
@@ -23,6 +24,8 @@ export default async function SiteHeader() {
           <Link href="/about" className="hover:text-violet">About</Link>
           <Link href="/faq" className="hover:text-violet">FAQ</Link>
           {approved && <Link href="/catalog" className="hover:text-violet">Catalog</Link>}
+          {approved && <Link href="/account" className="hover:text-violet">My orders</Link>}
+          {approved && <CartLink />}
           {profile?.role === "admin" && <Link href="/admin" className="hover:text-violet">Admin</Link>}
           {profile ? (
             <form action="/auth/signout" method="post">

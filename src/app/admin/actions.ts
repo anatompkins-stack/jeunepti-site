@@ -44,3 +44,21 @@ export async function toggleCode(form: FormData) {
   await supabase.from("discount_codes").update({ active: form.get("active") === "true" }).eq("code", String(form.get("code")));
   revalidatePath("/admin");
 }
+
+export async function updateOrder(form: FormData) {
+  const supabase = await requireAdmin();
+  const { error } = await supabase.rpc("admin_update_order", {
+    p_order: Number(form.get("id")),
+    p_status: String(form.get("status")),
+    p_tracking: String(form.get("tracking") ?? ""),
+    p_admin_notes: String(form.get("admin_notes") ?? ""),
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath("/admin/orders");
+}
+
+export async function savePaymentInstructions(form: FormData) {
+  const supabase = await requireAdmin();
+  await supabase.from("settings").upsert({ key: "payment_instructions", value: String(form.get("value") ?? "") });
+  revalidatePath("/admin/orders");
+}

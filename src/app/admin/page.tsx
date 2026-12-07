@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { getCurrentMember } from "@/lib/supabase/server";
 import { setStatus, setGroup, saveNotes, addCode, toggleCode } from "./actions";
 
@@ -18,6 +19,7 @@ export default async function Admin() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <p className="caps text-violet">Admin</p>
       <h1 className="mt-2 font-serif text-4xl font-bold">Members</h1>
+      <Link href="/admin/orders" className="btn mt-4">View orders</Link>
       {groups.map(([st, label]) => {
         const rows = list.filter((p) => p.status === st);
         return (
