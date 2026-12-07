@@ -119,7 +119,8 @@ insert into discount_codes (code, percent, pricing_group) values ('FAMILY25', 25
   on conflict (code) do nothing;
 
 -- Starting product list (prices per vial, Dec 7, 2026)
-insert into products (name, size, category, price, is_supply, sort) values
+insert into products (name, size, category, price, is_supply, sort)
+select * from (values
   ('Retatrutide', '5mg', 'Metabolic & GLP-1', 50, false, 1),
   ('Retatrutide', '10mg', 'Metabolic & GLP-1', 80, false, 2),
   ('Retatrutide', '15mg', 'Metabolic & GLP-1', 110, false, 3),
@@ -194,4 +195,12 @@ insert into products (name, size, category, price, is_supply, sort) values
   ('VIP', '10mg', 'Wellness & Balance', 80, false, 72),
   ('Vitamin B12 (1mg/ml)', '10ml', 'Wellness & Balance', 25, false, 73),
   ('Bacteriostatic Water', '3ml', 'Supplies', 10, true, 74),
-  ('Bacteriostatic Water', '10ml', 'Supplies', 20, true, 75);
+  ('Bacteriostatic Water', '10ml', 'Supplies', 20, true, 75)
+) as v(name, size, category, price, is_supply, sort)
+where not exists (select 1 from products);
+
+-- Let signed-in users reach these tables through the website (security rules above still apply)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.discount_codes, public.products to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.is_admin(), public.is_approved() to anon, authenticated;
