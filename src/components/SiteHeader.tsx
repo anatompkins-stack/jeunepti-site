@@ -25,7 +25,7 @@ export default async function SiteHeader() {
           <Link href="/about" className="hover:text-violet">About</Link>
           <Link href="/faq" className="hover:text-violet">FAQ</Link>
           {approved && <Link href="/catalog" className="hover:text-violet">Catalog</Link>}
-          {approved && <Link href="/account" className="hover:text-violet">My orders</Link>}
+          {approved && <Link href="/account" className="hover:text-violet">My account</Link>}
           {approved && <CartLink />}
           {profile?.role === "admin" && <Link href="/admin" className="hover:text-violet">Admin</Link>}
           {profile ? (

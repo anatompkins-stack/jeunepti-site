@@ -19,7 +19,7 @@ export default async function Admin() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <p className="caps text-violet">Admin</p>
       <h1 className="mt-2 font-serif text-4xl font-bold">Members</h1>
-      <Link href="/admin/orders" className="btn mt-4">View orders</Link>
+      <div className="mt-4 flex flex-wrap gap-2"><Link href="/admin/orders" className="btn">View orders</Link><Link href="/admin/plans" className="btn">Member charts</Link></div>
       {groups.map(([st, label]) => {
         const rows = list.filter((p) => p.status === st);
         return (
@@ -30,7 +30,7 @@ export default async function Admin() {
                 <div key={p.id} className="card">
                   <div className="flex flex-wrap justify-between gap-2">
                     <div>
-                      <p className="font-semibold">{p.full_name || "(no name)"} {p.role === "admin" && <span className="caps text-gold">admin</span>}</p>
+                      <p className="font-semibold"><Link href={`/admin/members/${p.id}`} className="underline decoration-line hover:text-violet">{p.full_name || "(no name)"}</Link> {p.role === "admin" && <span className="caps text-gold">admin</span>}</p>
                       <p className="text-sm text-muted">{p.email} · {p.phone} · {p.city_state}</p>
                       <p className="text-sm text-muted">Referred by: {p.referred_by || "—"} · Code: {p.signup_code || "—"} · Joined {new Date(p.created_at).toLocaleDateString()}</p>
                     </div>

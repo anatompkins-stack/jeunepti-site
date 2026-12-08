@@ -62,3 +62,57 @@ export async function savePaymentInstructions(form: FormData) {
   await supabase.from("settings").upsert({ key: "payment_instructions", value: String(form.get("value") ?? "") });
   revalidatePath("/admin/orders");
 }
+
+function planFields(form: FormData) {
+  const s = (k: string) => String(form.get(k) ?? "").trim();
+  return {
+    compound: s("compound"),
+    vial_mg: Number(s("vial_mg")),
+    water_ml: Number(s("water_ml")),
+    dose: Number(s("dose")),
+    dose_unit: s("dose_unit") === "mcg" ? "mcg" : "mg",
+    frequency: s("frequency"),
+    timing: s("timing") || null,
+    vial_started: s("vial_started") || null,
+    vials_on_hand: Number(s("vials_on_hand") || 0),
+    active: form.get("active") === "on",
+    notes: s("notes") || null,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+export async function savePlanItem(form: FormData) {
+  const supabase = await requireAdmin();
+  const member = String(form.get("member_id"));
+  const id = String(form.get("id") ?? "");
+  const fields = planFields(form);
+  const { error } = id
+    ? await supabase.from("plan_items").update(fields).eq("id", Number(id))
+    : await supabase.from("plan_items").insert({ ...fields, member_id: member });
+  if (error) throw new Error(error.message);
+  revalidatePath(`/admin/members/${member}`);
+  revalidatePath("/admin/plans");
+}
+
+export async function deletePlanItem(form: FormData) {
+  const supabase = await requireAdmin();
+  const member = String(form.get("member_id"));
+  await supabase.from("plan_items").delete().eq("id", Number(form.get("id")));
+  revalidatePath(`/admin/members/${member}`);
+  revalidatePath("/admin/plans");
+}
+
+export async function startNewVial(form: FormData) {
+  const supabase = await requireAdmin();
+  const member = String(form.get("member_id"));
+  const id = Number(form.get("id"));
+  const { data } = await supabase.from("plan_items").select("vials_on_hand").eq("id", id).single();
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  await supabase.from("plan_items").update({
+    vial_started: today,
+    vials_on_hand: Math.max(0, (data?.vials_on_hand ?? 0) - 1),
+    updated_at: new Date().toISOString(),
+  }).eq("id", id);
+  revalidatePath(`/admin/members/${member}`);
+  revalidatePath("/admin/plans");
+}
