@@ -4,7 +4,9 @@ import { getCurrentMember } from "@/lib/supabase/server";
 import { money } from "@/lib/brand";
 import { STATUS_LABEL, orderNo, type Order } from "@/lib/orders";
 import PlanTable from "@/components/PlanTable";
-import type { PlanItem } from "@/lib/plan";
+import { planMath, fmtNum, FREQ, type PlanItem } from "@/lib/plan";
+import DoseLogger from "./DoseLogger";
+import { deleteLog } from "./actions";
 
 export default async function Account() {
   const { supabase, user, profile } = await getCurrentMember();
@@ -13,6 +15,18 @@ export default async function Account() {
   const orders = (data ?? []) as Order[];
   const { data: plan } = await supabase.from("plan_items").select("*").eq("member_id", user.id).eq("active", true).order("created_at");
   const items = (plan ?? []) as PlanItem[];
+  const { data: logData } = await supabase.from("dose_logs").select("*").eq("member_id", user.id).order("taken_at", { ascending: false }).limit(60);
+  const logs = (logData ?? []) as { id: number; plan_item_id: number | null; compound: string; taken_at: string; amount: number; unit: string; site: string | null; notes: string | null }[];
+  const tz = "America/New_York";
+  const fmtWhen = (d: string | Date) => new Date(d).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz });
+  const loggers = items.map((p) => {
+    const last = logs.find((l) => l.plan_item_id === p.id);
+    const per = FREQ[p.frequency]?.perWeek ?? 1;
+    const next = last ? new Date(new Date(last.taken_at).getTime() + (7 / per) * 86400000) : null;
+    return { id: p.id, compound: p.compound, vial_mg: p.vial_mg, dose: p.dose, dose_unit: p.dose_unit,
+      units: Number(fmtNum(planMath(p).units, 1)), lastTaken: last ? fmtWhen(last.taken_at) : null,
+      nextDue: next ? next.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: tz }) : null };
+  });
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <p className="caps text-violet">My account</p>
@@ -23,6 +37,24 @@ export default async function Account() {
           <h2 className="font-serif text-2xl font-bold">My chart</h2>
           <p className="mt-1 text-sm text-muted">Set up by Ana. Units are for a U-100 insulin syringe. Questions? Message Ana before changing anything.</p>
           <div className="mt-3"><PlanTable items={items} /></div>
+        </section>
+      )}
+      {items.length > 0 && (
+        <section id="log" className="mt-8">
+          <h2 className="font-serif text-2xl font-bold">Log a dose</h2>
+          <p className="mt-1 text-sm text-muted">Tap <strong>Log it</strong> each time. The time is filled in for now; change it if you&apos;re logging later.</p>
+          <div className="mt-3 space-y-3">{loggers.map((it) => <DoseLogger key={it.id} item={it} />)}</div>
+          <h3 className="mt-6 font-serif text-xl font-bold">My log</h3>
+          {logs.length === 0 ? <p className="mt-2 text-muted">Nothing logged yet.</p> : (
+            <ul className="mt-2 divide-y divide-line rounded-2xl border border-line bg-white text-sm">
+              {logs.map((l) => (
+                <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
+                  <span><strong>{fmtWhen(l.taken_at)}</strong> · {l.compound} {Number(l.amount)} {l.unit}{l.site ? ` · ${l.site}` : ""}{l.notes ? ` · ${l.notes}` : ""}</span>
+                  <form action={deleteLog}><input type="hidden" name="id" value={l.id} /><button className="text-red-700 underline" aria-label={`Delete ${l.compound} entry`}>Delete</button></form>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
       <h2 className="mt-8 font-serif text-2xl font-bold">Orders</h2>

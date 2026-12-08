@@ -45,6 +45,8 @@ export default async function MemberPlan({ params }: { params: Promise<{ id: str
   if (!person) notFound();
   const { data } = await supabase.from("plan_items").select("*").eq("member_id", id).order("active", { ascending: false }).order("created_at");
   const items = (data ?? []) as PlanItem[];
+  const { data: logData } = await supabase.from("dose_logs").select("*").eq("member_id", id).order("taken_at", { ascending: false }).limit(50);
+  const logs = (logData ?? []) as { id: number; compound: string; taken_at: string; amount: number; unit: string; site: string | null; notes: string | null }[];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -55,6 +57,18 @@ export default async function MemberPlan({ params }: { params: Promise<{ id: str
       <p className="mt-2 text-sm text-muted">{person.full_name?.split(" ")[0] || "They"} can see this chart (read-only) under My account → My chart. Units are for a U-100 insulin syringe.</p>
 
       <div className="mt-6"><PlanTable items={items} admin /></div>
+
+      <h2 className="mt-10 font-serif text-2xl font-bold">Their log</h2>
+      {logs.length === 0 ? <p className="mt-2 text-muted">Nothing logged yet.</p> : (
+        <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-white text-sm">
+          {logs.map((l) => (
+            <li key={l.id} className="px-4 py-2">
+              <strong>{new Date(l.taken_at).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })}</strong>
+              {" "}· {l.compound} {Number(l.amount)} {l.unit}{l.site ? ` · ${l.site}` : ""}{l.notes ? ` · ${l.notes}` : ""}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <h2 className="mt-10 font-serif text-2xl font-bold">Add to chart</h2>
       <div className="mt-3"><ItemForm member={id} /></div>
